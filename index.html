@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d20">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="New Year Countdown">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>New years countdown</title>
+<style>
+:root{color-scheme:dark;--bg:#080d20;--panel:rgba(17,26,53,.78);--line:rgba(255,255,255,.1);--gold:#f6d58a;--muted:#aab4ce}
+*{box-sizing:border-box}html{min-height:100%;background:var(--bg)}body{margin:0;min-height:100vh;font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#f8f7f2;background:radial-gradient(ellipse at 50% -10%,#26345d 0%,#101a38 35%,#080d20 75%);overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.42;background-image:radial-gradient(1px 1px at 8% 18%,#fff 99%,transparent),radial-gradient(1px 1px at 78% 12%,#fff 99%,transparent),radial-gradient(2px 2px at 34% 38%,#fff 99%,transparent),radial-gradient(1px 1px at 91% 54%,#fff 99%,transparent),radial-gradient(1px 1px at 17% 72%,#fff 99%,transparent),radial-gradient(1px 1px at 63% 83%,#fff 99%,transparent);background-size:360px 300px}
+.wrap{width:min(100% - 34px,900px);margin:auto;padding:env(safe-area-inset-top) 0 calc(28px + env(safe-area-inset-bottom));position:relative}
+header{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:12px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:750;letter-spacing:.01em}.brand img{width:43px;height:43px}.brand span{font-size:17px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.18em;text-transform:uppercase;margin-top:3px}
+.pill{border:1px solid rgba(246,213,138,.3);color:var(--gold);border-radius:99px;padding:8px 12px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+.hero{text-align:center;padding:58px 0 28px}.eyebrow{color:var(--gold);font-size:11px;letter-spacing:.28em;text-transform:uppercase}.hero h1{font-size:clamp(34px,7vw,60px);line-height:1.04;margin:14px 0 10px;letter-spacing:-.045em}.hero p{color:var(--muted);margin:0;font-size:15px}
+.countdown{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:26px auto 16px;max-width:760px}
+.unit{background:linear-gradient(155deg,rgba(30,43,79,.92),rgba(12,20,43,.88));border:1px solid var(--line);border-radius:18px;padding:23px 8px 19px;box-shadow:0 14px 36px rgba(0,0,0,.16);min-width:0}
+.value{font-variant-numeric:tabular-nums;font-size:clamp(36px,8vw,66px);font-weight:760;letter-spacing:-.06em;line-height:1}.label{font-size:10px;color:var(--muted);letter-spacing:.2em;text-transform:uppercase;margin-top:10px}
+.targetline{color:var(--muted);font-size:13px;margin:15px 0 0}
+.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:23px 0 42px}
+button{font:inherit;cursor:pointer;border-radius:99px;padding:13px 20px;min-height:46px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#fff}
+button.primary{background:linear-gradient(135deg,#f5d995,#dba94f);border:0;color:#17172a;font-weight:750;box-shadow:0 8px 24px rgba(224,179,91,.2)}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.sectionhead{text-align:center;margin:0 0 18px}.sectionhead h2{font-size:20px;margin:0 0 6px}.sectionhead p{font-size:12px;color:var(--muted);margin:0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.stat{border:1px solid var(--line);background:var(--panel);border-radius:15px;padding:17px 15px;min-width:0}.stat .emoji{font-size:23px}.stat strong{display:block;font-size:clamp(18px,3vw,25px);margin:8px 0 3px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.stat span:last-child{font-size:11px;color:var(--muted)}
+.note{text-align:center;color:#7f8aa7;font-size:10px;line-height:1.6;margin:17px auto 0;max-width:650px}
+footer{text-align:center;color:#687491;font-size:10px;letter-spacing:.12em;margin-top:36px}
+#celebration{display:none;position:fixed;inset:0;z-index:5;background:rgba(5,8,22,.88);backdrop-filter:blur(8px);align-items:center;justify-content:center;text-align:center;padding:24px;overflow:hidden}
+#celebration.show{display:flex}#fireworks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.celebrate-copy{position:relative;z-index:1;max-width:650px}.celebrate-copy .big{font-size:clamp(55px,13vw,110px);line-height:1}.celebrate-copy h2{font-size:clamp(34px,8vw,68px);margin:14px 0 8px;letter-spacing:-.05em}.celebrate-copy p{color:#e0d9cb;font-size:16px}.celebrate-copy button{margin-top:18px}
+@media(max-width:560px){.wrap{width:min(100% - 26px,900px)}header{height:70px}.brand span{font-size:14px}.pill{font-size:9px;padding:7px 9px}.hero{padding:48px 0 20px}.countdown{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.unit{padding:19px 4px 15px;border-radius:14px}.label{font-size:9px;letter-spacing:.12em}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{padding:14px}.actions{margin-bottom:34px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div class="brand"><img src="icon.svg" alt=""><div><span>New years countdown</span><small>Make every second count</small></div></div>
+ <div class="pill">✦ Next chapter</div>
+</header>
+<main>
+ <section class="hero">
+  <div class="eyebrow">The moment is getting closer</div>
+  <h1 id="headline">A fresh start awaits.</h1>
+  <p>Counting every second until the year turns.</p>
+  <div class="countdown" aria-live="off">
+   <div class="unit"><div class="value" id="months">00</div><div class="label">Months*</div></div>
+   <div class="unit"><div class="value" id="weeks">00</div><div class="label">Weeks</div></div>
+   <div class="unit"><div class="value" id="days">000</div><div class="label">Days</div></div>
+   <div class="unit"><div class="value" id="hours">00</div><div class="label">Hours</div></div>
+   <div class="unit"><div class="value" id="minutes">00</div><div class="label">Minutes</div></div>
+   <div class="unit"><div class="value" id="seconds">00</div><div class="label">Seconds</div></div>
+  </div>
+  <div class="targetline" id="targetline">Until January 1</div>
+  <div class="actions">
+   <button class="primary" id="soundBtn">♫ Enable celebration sound</button>
+   <button id="testBtn">Preview fireworks</button>
+  </div>
+ </section>
+ <section>
+  <div class="sectionhead"><h2>Time, translated into life</h2><p>Little estimates of what happens while we wait.</p></div>
+  <div class="stats">
+   <div class="stat"><div class="emoji">❤️</div><strong id="heartbeats">—</strong><span>Estimated heartbeats</span></div>
+   <div class="stat"><div class="emoji">🫁</div><strong id="breaths">—</strong><span>Estimated breaths</span></div>
+   <div class="stat"><div class="emoji">👁️</div><strong id="blinks">—</strong><span>Estimated blinks</span></div>
+   <div class="stat"><div class="emoji">😴</div><strong id="sleep">—</strong><span>Hours of sleep</span></div>
+   <div class="stat"><div class="emoji">🚶</div><strong id="steps">—</strong><span>Steps taken</span></div>
+   <div class="stat"><div class="emoji">☀️</div><strong id="sunrises">—</strong><span>Sunrises until then</span></div>
+  </div>
+  <p class="note">*Months are approximate calendar-month equivalents; weeks and days show total remaining time. Body and lifestyle numbers are playful estimates using broad averages: 70 heartbeats/min, 16 breaths/min, 15 blinks/min, 8 hours of sleep and 5,000 steps per day. They are not personal measurements. Countdown uses your device's local time.</p>
+ </section>
+</main>
+<footer>NEW YEAR · NEW POSSIBILITIES · NEW MEMORIES</footer>
+</div>
+<div id="celebration" role="dialog" aria-modal="true" aria-labelledby="celebrateTitle">
+ <canvas id="fireworks"></canvas>
+ <div class="celebrate-copy"><div class="big">🥂</div><h2 id="celebrateTitle">Happy New Year!</h2><p>Here's to fresh beginnings, big dreams and beautiful moments.</p><button class="primary" id="closeCelebrate">Let the celebration continue</button></div>
+</div>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id);
+ const targetYear=(()=>{const n=new Date();return n.getFullYear()+(n>=new Date(n.getFullYear(),0,1)?1:0)})();
+ const target=new Date(targetYear,0,1,0,0,0,0);
+ $('targetline').textContent='Until midnight on January 1, '+targetYear+' · Your local time';
+ const fmt=n=>Math.max(0,Math.floor(n)).toLocaleString();
+ let celebrated=false,audioCtx=null,soundEnabled=false,raf=0,particles=[],lastLaunch=0;
+ function update(){
+  const now=new Date(),ms=Math.max(0,target-now),s=Math.floor(ms/1000),totalDays=Math.floor(s/86400);
+  $('months').textContent=String(Math.floor(totalDays/30.436875)).padStart(2,'0');
+  $('weeks').textContent=String(Math.floor(totalDays/7)).padStart(2,'0');
+  $('days').textContent=String(totalDays).padStart(3,'0');
+  $('hours').textContent=String(Math.floor(s%86400/3600)).padStart(2,'0');
+  $('minutes').textContent=String(Math.floor(s%3600/60)).padStart(2,'0');
+  $('seconds').textContent=String(s%60).padStart(2,'0');
+  $('heartbeats').textContent=fmt(s*70/60);
+  $('breaths').textContent=fmt(s*16/60);
+  $('blinks').textContent=fmt(s*15/60);
+  $('sleep').textContent=fmt(s/86400*8)+' hrs';
+  $('steps').textContent=fmt(s/86400*5000);
+  $('sunrises').textContent=fmt(s/86400);
+  if(ms===0&&!celebrated){celebrated=true;showCelebration();if(soundEnabled)playCelebration()}
+ }
+ function initAudio(){
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+  if(!audioCtx)audioCtx=new AC();if(audioCtx.state==='suspended')audioCtx.resume();soundEnabled=true;
+  $('soundBtn').textContent='✓ Celebration sound enabled';$('soundBtn').classList.add('primary');return true;
+ }
+ function tone(freq,start,duration,type='sine',volume=.08,endFreq=null){
+  if(!audioCtx)return;const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.setValueAtTime(freq,start);if(endFreq)o.frequency.exponentialRampToValueAtTime(endFreq,start+duration);g.gain.setValueAtTime(.0001,start);g.gain.exponentialRampToValueAtTime(volume,start+.025);g.gain.exponentialRampToValueAtTime(.0001,start+duration);o.connect(g);g.connect(audioCtx.destination);o.start(start);o.stop(start+duration+.03)
+ }
+ function noiseBurst(start,duration,volume,filterFreq){
+  if(!audioCtx)return;const len=Math.ceil(audioCtx.sampleRate*duration),buf=audioCtx.createBuffer(1,len,audioCtx.sampleRate),data=buf.getChannelData(0);for(let i=0;i<len;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/len,2);
+  const src=audioCtx.createBufferSource(),filter=audioCtx.createBiquadFilter(),g=audioCtx.createGain();src.buffer=buf;filter.type='lowpass';filter.frequency.value=filterFreq;g.gain.setValueAtTime(volume,start);g.gain.exponentialRampToValueAtTime(.0001,start+duration);src.connect(filter);filter.connect(g);g.connect(audioCtx.destination);src.start(start)
+ }
+ function playCelebration(){
+  if(!audioCtx)return;const t=audioCtx.currentTime;
+  // A short, original celebratory fanfare with sparkling tones, crowd-like cheering and firework bursts.
+  const notes=[523,659,784,1047,784,988,1175,1319,1047,1319,1568];notes.forEach((n,i)=>{tone(n,t+i*.32,.48,'triangle',.075);tone(n*2,t+i*.32,.25,'sine',.025)});
+  for(let i=0;i<7;i++){const at=t+i*.85;noiseBurst(at,.9,.13,1200+Math.random()*1800);tone(90+Math.random()*35,at,.7,'sine',.18,35)}
+  // Crowd-style layered vocal-like formants, deliberately synthetic rather than a recording.
+  for(let i=0;i<26;i++){let at=t+Math.random()*5.5;let f=180+Math.random()*500;tone(f,at,.25+Math.random()*.5,'sawtooth',.012,f*(1.1+Math.random()*.5))}
+  // Gentle celebratory musical bed, repeated phrase.
+  [392,494,587,784,659,587,494,523].forEach((n,i)=>tone(n,t+3.5+i*.42,.65,'sine',.035));
+ }
+ $('soundBtn').addEventListener('click',()=>{if(initAudio()&&celebrated)playCelebration()});
+ $('testBtn').addEventListener('click',()=>{showCelebration();if(soundEnabled)playCelebration()});
+ $('closeCelebrate').addEventListener('click',()=>$('celebration').classList.remove('show'));
+ function showCelebration(){$('celebration').classList.add('show');startFireworks()}
+ const canvas=$('fireworks'),ctx=canvas.getContext('2d');
+ function resize(){const dpr=Math.min(devicePixelRatio||1,2);canvas.width=innerWidth*dpr;canvas.height=innerHeight*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
+ function burst(x,y){const hue=Math.random()*360;for(let i=0;i<75;i++){const a=Math.PI*2*i/75+Math.random()*.08,spd=1.2+Math.random()*4.8;particles.push({x,y,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,life:55+Math.random()*35,max:90,hue, size:1+Math.random()*2.2})}}
+ function startFireworks(){if(raf)return;let last=0;function frame(ts){ctx.clearRect(0,0,innerWidth,innerHeight);if(ts-last>620){burst(innerWidth*(.15+Math.random()*.7),innerHeight*(.12+Math.random()*.53));last=ts}particles=particles.filter(p=>p.life>0);for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.035;p.vx*=.992;p.life--;ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=`hsl(${p.hue} 100% 70%)`;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;raf=requestAnimationFrame(frame)}raf=requestAnimationFrame(frame)}
+ $('closeCelebrate').addEventListener('click',()=>{if(raf){cancelAnimationFrame(raf);raf=0;ctx.clearRect(0,0,innerWidth,innerHeight)}});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
+ update();setInterval(update,250);
+ if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
